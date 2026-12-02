@@ -19,10 +19,10 @@ export function AppShell({
   children,
 }: AppShellProps) {
   return (
-    <div className="relative min-h-screen bg-[#090d16] text-slate-100">
-      <div className="pointer-events-none absolute top-0 left-1/4 h-96 w-96 rounded-full bg-indigo-600/10 blur-[120px] glow-effect" />
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#090d16] text-slate-100">
+      <div className="pointer-events-none fixed top-0 left-1/4 h-96 w-96 rounded-full bg-indigo-600/10 blur-[120px] glow-effect" />
       <div
-        className="pointer-events-none absolute top-40 right-1/4 h-96 w-96 rounded-full bg-purple-600/10 blur-[120px] glow-effect"
+        className="pointer-events-none fixed top-40 right-1/4 h-96 w-96 rounded-full bg-purple-600/10 blur-[120px] glow-effect"
         style={{ animationDelay: '2s' }}
       />
 
@@ -34,7 +34,7 @@ export function AppShell({
         onLogout={onLogout}
       />
 
-      <main className="relative z-10 mx-auto max-w-6xl px-6 py-10">
+      <main className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         {children}
       </main>
     </div>

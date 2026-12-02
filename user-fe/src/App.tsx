@@ -34,20 +34,20 @@ export function App() {
       )}
 
       {activeRoute === 'audit' && (
-        <div className="py-20 text-center text-slate-400">
-          Pagina <strong className="text-white">Audit</strong> o facem în pasul următor.
+        <div className="mx-auto w-full max-w-3xl py-16 text-center text-sm text-slate-400">
+          Pagina <strong className="text-white">Audit</strong> (`pages/audit/index.tsx`) urmează în pasul următor.
         </div>
       )}
 
       {activeRoute === 'dossiers' && (
-        <div className="py-20 text-center text-slate-400">
-          Pagina <strong className="text-white">Dosare</strong> o facem în pasul următor.
+        <div className="mx-auto w-full max-w-3xl py-16 text-center text-sm text-slate-400">
+          Pagina <strong className="text-white">Dosare</strong> (`pages/dossiers/index.tsx`) urmează în pasul următor.
         </div>
       )}
 
       {activeRoute === 'plans' && (
-        <div className="py-20 text-center text-slate-400">
-          Pagina <strong className="text-white">Pachete</strong> o facem în pasul următor.
+        <div className="mx-auto w-full max-w-3xl py-16 text-center text-sm text-slate-400">
+          Pagina <strong className="text-white">Pachete</strong> (`pages/plans/index.tsx`) urmează în pasul următor.
         </div>
       )}
     </AppShell>

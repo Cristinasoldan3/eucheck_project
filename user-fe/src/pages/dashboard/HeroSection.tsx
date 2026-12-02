@@ -14,12 +14,12 @@ export function HeroSection({
   onOpenAuth,
 }: HeroSectionProps) {
   return (
-    <section className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center">
+    <section className="mx-auto flex min-h-[calc(100vh-140px)] w-full max-w-3xl flex-col items-center justify-center px-2 sm:px-4 py-8 sm:py-12 text-center">
       <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-indigo-500/30 bg-gradient-to-tr from-indigo-600/20 to-violet-500/20 text-indigo-400 shadow-lg shadow-indigo-500/15">
         <ShieldCheck className="h-8 w-8" />
       </div>
 
-      <h1 className="max-w-3xl text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-tight">
+      <h1 className="w-full text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-tight">
         Conformitate CE, verificată în minute.
       </h1>
 
@@ -28,13 +28,22 @@ export function HeroSection({
         europene, RoHS și cerințele de siguranță a produselor.
       </p>
 
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-        <Button size="lg" onClick={() => onNavigate('plans')}>
+      <div className="mt-8 flex w-full max-w-sm sm:max-w-none flex-col sm:flex-row items-center justify-center gap-3">
+        <Button
+          size="lg"
+          onClick={() => onNavigate('plans')}
+          className="w-full sm:w-auto"
+        >
           Vezi pachetele
         </Button>
 
         {!user && (
-          <Button variant="secondary" size="lg" onClick={onOpenAuth}>
+          <Button
+            variant="secondary"
+            size="lg"
+            onClick={onOpenAuth}
+            className="w-full sm:w-auto"
+          >
             Autentificare
           </Button>
         )}
