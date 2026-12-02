@@ -7,6 +7,7 @@ import {
   ParseIntPipe,
   Post,
   Query,
+  ValidationPipe,
 } from '@nestjs/common';
 import { DossiersService } from '../../services/user/dossiers.service';
 import { CreateDossierDto } from '../../user/dto/create-dossier.dto';
@@ -22,7 +23,10 @@ export class DossiersController {
   }
 
   @Post()
-  create(@Body() dto: CreateDossierDto) {
+  create(
+    @Body(new ValidationPipe({ expectedType: CreateDossierDto }))
+    dto: CreateDossierDto,
+  ) {
     return this.dossiersService.createDossier(dto);
   }
 
@@ -37,7 +41,8 @@ export class DossiersController {
   @Post(':id/components')
   addComponent(
     @Param('id', ParseIntPipe) dossierId: number,
-    @Body() dto: AddComponentDto,
+    @Body(new ValidationPipe({ expectedType: AddComponentDto }))
+    dto: AddComponentDto,
   ) {
     return this.dossiersService.addComponent(dossierId, dto);
   }

@@ -9,9 +9,9 @@ import {
   Query,
   UploadedFile,
   UseInterceptors,
+  ValidationPipe,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import type { Multer } from 'multer';
 import { ComplianceAuditService } from '../../services/user/compliance-audit.service';
 import { RunAuditDto } from '../../user/dto/run-audit.dto';
 
@@ -22,8 +22,8 @@ export class AuditController {
   @Post('audit')
   @UseInterceptors(FileInterceptor('file'))
   runAudit(
-    @Body() dto: RunAuditDto,
-@UploadedFile() file?: Express.Multer.File,
+    @Body(new ValidationPipe({ expectedType: RunAuditDto })) dto: RunAuditDto,
+    @UploadedFile() file?: Express.Multer.File,
   ) {
     return this.auditService.runAudit(dto, file);
   }
@@ -33,7 +33,7 @@ export class AuditController {
     return this.auditService.listReports(accountId);
   }
 
-  @Delete('reports/:id')
+ @Delete('reports/:id')
   deleteReport(
     @Param('id', ParseIntPipe) id: number,
     @Query('accountId', ParseIntPipe) accountId: number,

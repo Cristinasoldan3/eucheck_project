@@ -1,4 +1,12 @@
-import { Body, Controller, Get, ParseIntPipe, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  ParseIntPipe,
+  Post,
+  Query,
+  ValidationPipe,
+} from '@nestjs/common';
 import { BillingService } from '../../services/user/billing.service';
 import { RequestB2bOrderDto } from '../../user/dto/request-b2b-order.dto';
 
@@ -12,7 +20,10 @@ export class BillingController {
   }
 
   @Post('orders/b2b')
-  requestB2bOrder(@Body() dto: RequestB2bOrderDto) {
+  requestB2bOrder(
+    @Body(new ValidationPipe({ expectedType: RequestB2bOrderDto }))
+    dto: RequestB2bOrderDto,
+  ) {
     return this.billingService.requestB2bOrder(dto);
   }
 }

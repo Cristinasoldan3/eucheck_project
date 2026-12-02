@@ -12,6 +12,9 @@ import { GuidesController } from '../controllers/user/guides.controller';
 import { BillingController } from '../controllers/user/billing.controller';
 import { DossiersController } from '../controllers/user/dossiers.controller';
 import { AuditController } from '../controllers/user/audit.controller';
+import { AuthController } from '../controllers/user/auth.controller';
+import { AuthRepository } from '../repositories/user/auth.repository';
+import { AuthService } from '../services/user/auth.service';
 
 @Module({
   controllers: [
@@ -19,6 +22,7 @@ import { AuditController } from '../controllers/user/audit.controller';
     BillingController,
     DossiersController,
     AuditController,
+    AuthController,
   ],
   providers: [
     PrismaService,
@@ -30,6 +34,8 @@ import { AuditController } from '../controllers/user/audit.controller';
     BillingService,
     DossiersService,
     ComplianceAuditService,
+    AuthRepository,
+    AuthService,
   ],
 })
 export class AppModule {}
