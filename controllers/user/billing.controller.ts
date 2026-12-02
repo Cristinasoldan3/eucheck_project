@@ -1,0 +1,18 @@
+import { Body, Controller, Get, ParseIntPipe, Post, Query } from '@nestjs/common';
+import { BillingService } from '../../services/user/billing.service';
+import { RequestB2bOrderDto } from '../../user/dto/request-b2b-order.dto';
+
+@Controller('api/user')
+export class BillingController {
+  constructor(private readonly billingService: BillingService) {}
+
+  @Get('account')
+  getAccount(@Query('accountId', ParseIntPipe) accountId: number) {
+    return this.billingService.getAccountOverview(accountId);
+  }
+
+  @Post('orders/b2b')
+  requestB2bOrder(@Body() dto: RequestB2bOrderDto) {
+    return this.billingService.requestB2bOrder(dto);
+  }
+}
