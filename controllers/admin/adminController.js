@@ -256,7 +256,7 @@ class AdminController {
             res.redirect('/admin/rules');
         } catch (error) {
             console.error(error);
-            res.status(400).send('Eroare la salvarea regulii de conformitate: ' + error.message);
+            res.status(400).send('Eroare la salvarea regulii de conformitate.');
         }
     }
 
@@ -288,7 +288,7 @@ class AdminController {
             res.redirect('/admin/rules');
         } catch (error) {
             console.error(error);
-            res.status(400).send('Eroare la actualizarea regulii: ' + error.message);
+            res.status(400).send('Eroare la actualizarea regulii.');
         }
     }
 

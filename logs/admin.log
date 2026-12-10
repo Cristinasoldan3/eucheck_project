@@ -1,0 +1,9 @@
+[2026-12-10T14:33:06.602Z] [INFO] Autentificare admin reușită | {"adminId":7,"email":"admin.eucheck@gmail.com"}
+[2026-12-10T14:33:26.172Z] [INFO] CREATE_RULE pe compliance_rules | {"adminId":7,"targetId":6,"description":"A adăugat regula \"marcaj ce\" (Art 1.2.4)"}
+[2026-12-10T14:37:34.817Z] [INFO] Autentificare admin reușită | {"adminId":7,"email":"admin.eucheck@gmail.com"}
+[2026-12-10T14:37:48.446Z] [INFO] UPDATE_PLAN pe subscription_plans_config | {"adminId":7,"targetId":3,"description":"Actualizare pachet ENTERPRISE (Enterprise) [preț: 149 -> 150 EUR]"}
+[2026-12-10T14:38:43.213Z] [INFO] UPDATE_ACCOUNT pe accounts | {"adminId":7,"targetId":8,"description":"Actualizare cont cristina.soldan3@student.usv.ro"}
+[2026-12-10T14:38:59.384Z] [INFO] UPDATE_RULE pe compliance_rules | {"adminId":7,"targetId":6,"description":"A modificat regula #6 \"marcaj ce\" (Art 1.2.4)"}
+[2026-12-10T14:42:40.197Z] [INFO] SOFT_DELETE_RULE pe compliance_rules | {"adminId":7,"targetId":6,"description":"A șters logic regula #6 \"marcaj ce\" (Art 1.2.4)"}
+[2026-12-10T14:42:52.970Z] [INFO] UPDATE_STANDARD pe standards | {"adminId":7,"targetId":6,"description":"A actualizat directiva #6 (DIR_2014_35_EU2 - masini industriale)"}
+[2026-12-10T14:43:18.004Z] [INFO] UPDATE_ACCOUNT pe accounts | {"adminId":7,"targetId":8,"description":"Actualizare cont cristina.soldan3@student.usv.ro (tokeni: 1 -> 25, pachet: STARTER -> BUSINESS_PRO, export PDF: false -> true)"}

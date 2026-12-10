@@ -1,21 +1,36 @@
 const express = require('express');
 const router = express.Router();
+const bcrypt = require('bcryptjs');
 const { PrismaClient } = require('@prisma/client');
 
 const AdminRepository = require('../../repositories/admin/adminRepository');
+const MemoryCacheService = require('../../services/admin/memoryCacheService');
+const FileLogger = require('../../services/admin/fileLogger');
 const AdminService = require('../../services/admin/adminService');
 const AdminController = require('../../controllers/admin/adminController');
 
 // Dependency Injection composition root pentru modulul Admin
 const prisma = new PrismaClient();
 const adminRepository = new AdminRepository(prisma);
-const adminService = new AdminService(adminRepository);
+const cacheService = new MemoryCacheService(300);
+const fileLogger = new FileLogger();
+const adminService = new AdminService(adminRepository, bcrypt, cacheService, fileLogger);
 const adminController = new AdminController(adminService);
+
+function requireAdminAuth(req, res, next) {
+    if (req.session && req.session.admin) {
+        return next();
+    }
+    return res.redirect('/admin/login');
+}
 
 // 0. Autentificare (Login / Logout)
 router.get('/login', (req, res) => adminController.getLoginPage(req, res));
 router.post('/login', (req, res) => adminController.postLogin(req, res));
 router.get('/logout', (req, res) => adminController.getLogout(req, res));
+
+// De aici în jos toate rutele necesită sesiune de admin
+router.use(requireAdminAuth);
 
 // Dashboard-ul
 router.get('/dashboard', (req, res) => adminController.getDashboard(req, res));
@@ -45,17 +60,11 @@ router.get('/plans/:id/edit', (req, res) => adminController.getEditPlan(req, res
 router.post('/plans/:id/edit', (req, res) => adminController.postEditPlan(req, res));
 router.get('/logs', (req, res) => adminController.listLogs(req, res));
 
-// Formular creare regulă conformitate
 router.get('/rules/create', (req, res) => adminController.getCreateRulePage(req, res));
-// Salvare regulă nouă
 router.post('/rules/create', (req, res) => adminController.postCreateRule(req, res));
-// Formular editare regulă conformitate
 router.get('/rules/:id/edit', (req, res) => adminController.getEditRule(req, res));
-// Actualizare regulă conformitate
 router.post('/rules/:id/edit', (req, res) => adminController.postEditRule(req, res));
-// Ștergere regulă conformitate (DELETE via _method=DELETE)
 router.delete('/rules/:id', (req, res) => adminController.deleteRule(req, res));
-// Ștergere regulă conformitate (fallback POST)
 router.post('/rules/:id/delete', (req, res) => adminController.deleteRule(req, res));
 
 module.exports = router;
