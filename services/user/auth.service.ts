@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  Inject,
   Injectable,
   Logger,
   UnauthorizedException,
@@ -13,7 +14,9 @@ import { RegisterDto } from '../../user/dto/register.dto';
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
 
-  constructor(private readonly authRepo: AuthRepository) {}
+  constructor(
+    @Inject(AuthRepository) private readonly authRepo: AuthRepository,
+  ) {}
 
   async register(dto: RegisterDto) {
     const existing = await this.authRepo.findActiveAccountByEmail(dto.email);
