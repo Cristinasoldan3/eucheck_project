@@ -1,12 +1,12 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Inject } from '@nestjs/common';
 import { GuidesService } from '../../services/user/guides.service';
 import { BillingService } from '../../services/user/billing.service';
 
-@Controller('api/user')
+@Controller('user')
 export class GuidesController {
   constructor(
-    private readonly guidesService: GuidesService,
-    private readonly billingService: BillingService,
+    @Inject(GuidesService) private readonly guidesService: GuidesService,
+    @Inject(BillingService) private readonly billingService: BillingService,
   ) {}
 
   @Get('guides')

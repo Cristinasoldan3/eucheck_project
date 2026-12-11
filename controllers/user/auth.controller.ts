@@ -1,4 +1,10 @@
-import { Body, Controller, Inject, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Inject,
+  Post,
+  ValidationPipe,
+} from '@nestjs/common';
 import { AuthService } from '../../services/user/auth.service';
 import { LoginDto } from '../../user/dto/login.dto';
 import { RegisterDto } from '../../user/dto/register.dto';
@@ -10,12 +16,18 @@ export class AuthController {
   ) {}
 
   @Post('register')
-  register(@Body() dto: RegisterDto) {
+  register(
+    @Body(new ValidationPipe({ expectedType: RegisterDto }))
+    dto: RegisterDto,
+  ) {
     return this.authService.register(dto);
   }
 
   @Post('login')
-  login(@Body() dto: LoginDto) {
+  login(
+    @Body(new ValidationPipe({ expectedType: LoginDto }))
+    dto: LoginDto,
+  ) {
     return this.authService.login(dto);
   }
 }

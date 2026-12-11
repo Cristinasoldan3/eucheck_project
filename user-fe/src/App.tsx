@@ -21,12 +21,12 @@ export function App() {
     localStorage.setItem('eucheck_user', JSON.stringify(session));
     setUser(session);
   }
-
-  function handleLogout() {
-    localStorage.removeItem('eucheck_token');
-    localStorage.removeItem('eucheck_user');
-    setUser(null);
-  }
+function handleLogout() {
+  localStorage.removeItem('eucheck_token');
+  localStorage.removeItem('eucheck_user');
+  setUser(null);
+  setActiveRoute('home');
+}
 
   return (
     <>
@@ -57,7 +57,9 @@ export function App() {
           </div>
         )}
 
-       {activeRoute === 'plans' && <PlansPage user={user} />}
+     {activeRoute === 'plans' && (
+  <PlansPage user={user} onOpenAuth={() => setAuthOpen(true)} />
+)}
         
       </AppShell>
 

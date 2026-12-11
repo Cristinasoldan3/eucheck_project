@@ -1,5 +1,13 @@
-import { CheckCircle2, Coins, Infinity as InfinityIcon } from 'lucide-react';
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  Coins,
+  FileCheck2,
+  FlaskConical,
+  Infinity as InfinityIcon,
+} from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
@@ -12,15 +20,19 @@ import type { PlanItem } from '@/api/userApi';
 interface PlanCardProps {
   plan: PlanItem;
   isCurrent: boolean;
+  onSelect: (plan: PlanItem) => void;
 }
 
-export function PlanCard({ plan, isCurrent }: PlanCardProps) {
+export function PlanCard({ plan, isCurrent, onSelect }: PlanCardProps) {
+  const numericPrice = Number(plan.priceEur ?? 0);
+
   return (
     <Card
-      className={`flex flex-col justify-between transition-all ${
+      onClick={() => onSelect(plan)}
+      className={`flex cursor-pointer flex-col justify-between transition-all ${
         isCurrent
           ? 'border-indigo-500 bg-gradient-to-b from-indigo-950/50 to-[#0f172a]/95 shadow-xl shadow-indigo-500/10'
-          : 'border-slate-800 bg-[#0f172a]/90 hover:border-slate-700'
+          : 'border-slate-800 bg-[#0f172a]/90 hover:-translate-y-0.5 hover:border-indigo-500/60'
       }`}
     >
       <CardHeader>
@@ -29,7 +41,7 @@ export function PlanCard({ plan, isCurrent }: PlanCardProps) {
           {isCurrent && (
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
               <CheckCircle2 className="h-3.5 w-3.5" />
-              Activ
+              Planul tău
             </span>
           )}
         </div>
@@ -45,22 +57,51 @@ export function PlanCard({ plan, isCurrent }: PlanCardProps) {
 
       <CardContent className="space-y-4">
         <div className="text-3xl font-black text-white">
-          {plan.priceEur === 0 ? 'Gratuit' : `${plan.priceEur} €`}
+          {numericPrice === 0 ? 'Gratuit' : `${numericPrice} €`}
         </div>
 
-        <div className="rounded-2xl border border-slate-800/90 bg-slate-950/60 p-3.5 text-xs text-slate-200">
+        <div className="space-y-2 rounded-2xl border border-slate-800/90 bg-slate-950/60 p-3.5 text-xs text-slate-200">
           {plan.unlimitedScans ? (
-            <span className="inline-flex items-center gap-2 font-semibold text-emerald-400">
+            <div className="flex items-center gap-2 font-semibold text-emerald-400">
               <InfinityIcon className="h-4 w-4 shrink-0" />
-              Scanări nelimitate
-            </span>
+              <span>Scanări nelimitate</span>
+            </div>
           ) : (
-            <span className="inline-flex items-center gap-2 font-semibold">
-              <Coins className="h-4 w-4 text-amber-400 shrink-0" />
-              {plan.tokensIncluded} tokeni
+            <div className="flex items-center gap-2 font-semibold">
+              <Coins className="h-4 w-4 shrink-0 text-amber-400" />
+              <span>{plan.tokensIncluded} tokeni incluse</span>
+            </div>
+          )}
+
+          <div className="flex items-center gap-2 text-slate-300">
+            <FileCheck2 className="h-4 w-4 shrink-0 text-indigo-400" />
+            <span>
+              {plan.canExportPdf
+                ? 'Export PDF & rapoarte complete'
+                : 'Audit de bază în platformă'}
             </span>
+          </div>
+
+          {plan.hasLabDiscounts && (
+            <div className="flex items-center gap-2 text-indigo-300">
+              <FlaskConical className="h-4 w-4 shrink-0" />
+              <span>Reduceri laborator partener</span>
+            </div>
           )}
         </div>
+
+        <Button
+          type="button"
+          variant={isCurrent ? 'secondary' : 'default'}
+          className="w-full justify-between"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelect(plan);
+          }}
+        >
+          <span>{isCurrent ? 'Detalii plan curent' : 'Vezi detalii ofertă'}</span>
+          <ArrowUpRight className="h-4 w-4" />
+        </Button>
       </CardContent>
     </Card>
   );
