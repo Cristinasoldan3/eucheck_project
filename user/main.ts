@@ -14,6 +14,6 @@ async function bootstrap() {
     }),
   );
   await app.listen(3001);
-  console.log('User API (NestJS) pornit pe http://localhost:3001');
+
 }
 bootstrap();

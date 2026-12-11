@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Inject,
   Param,
   ParseIntPipe,
   Post,
@@ -15,7 +16,9 @@ import { AddComponentDto } from '../../user/dto/add-component.dto';
 
 @Controller('api/user/dossiers')
 export class DossiersController {
-  constructor(private readonly dossiersService: DossiersService) {}
+  constructor(
+    @Inject(DossiersService) private readonly dossiersService: DossiersService,
+  ) {}
 
   @Get()
   list(@Query('accountId', ParseIntPipe) accountId: number) {
@@ -53,6 +56,10 @@ export class DossiersController {
     @Param('componentId', ParseIntPipe) componentId: number,
     @Query('accountId', ParseIntPipe) accountId: number,
   ) {
-    return this.dossiersService.softDeleteComponent(dossierId, componentId, accountId);
+    return this.dossiersService.softDeleteComponent(
+      dossierId,
+      componentId,
+      accountId,
+    );
   }
 }
