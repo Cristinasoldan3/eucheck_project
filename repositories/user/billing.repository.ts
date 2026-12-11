@@ -1,9 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../user/prisma.service';
 
 @Injectable()
 export class BillingRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+  ) {}
 
   async findAccountById(id: number) {
     return this.prisma.accounts.findFirst({
@@ -26,7 +28,9 @@ export class BillingRepository {
         is_company: true,
         company_name: data.company_name,
         vat_number: data.vat_number,
-        ...(data.billing_address !== undefined ? { billing_address: data.billing_address } : {}),
+        ...(data.billing_address !== undefined
+          ? { billing_address: data.billing_address }
+          : {}),
         ...(data.country !== undefined ? { country: data.country } : {}),
       },
     });
