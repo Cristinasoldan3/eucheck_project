@@ -11,23 +11,30 @@ import { DossiersService } from '../services/user/dossiers.service';
 import { ComplianceAuditService } from '../services/user/compliance-audit.service';
 import { AuthService } from '../services/user/auth.service';
 import { UserFileLogger } from '../services/user/userFileLogger';
+import { UserMemoryCacheService } from '../services/user/user-memory-cache.service';
+import { UserEventsService } from '../services/user/user-events.service';
+import { UserEventsListener } from '../services/user/user-events.listener';
 
 import { GuidesController } from '../controllers/user/guides.controller';
 import { BillingController } from '../controllers/user/billing.controller';
 import { DossiersController } from '../controllers/user/dossiers.controller';
 import { AuthController } from '../controllers/user/auth.controller';
+import { AuditController } from '../controllers/user/audit.controller';
 
 @Module({
   controllers: [
-  
     GuidesController,
     BillingController,
     DossiersController,
     AuthController,
+    AuditController,
   ],
   providers: [
     PrismaService,
     UserFileLogger,
+    UserMemoryCacheService,
+    UserEventsService,
+    UserEventsListener,
     CatalogRepository,
     BillingRepository,
     DossiersRepository,

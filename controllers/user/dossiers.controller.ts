@@ -14,7 +14,7 @@ import { DossiersService } from '../../services/user/dossiers.service';
 import { CreateDossierDto } from '../../user/dto/create-dossier.dto';
 import { AddComponentDto } from '../../user/dto/add-component.dto';
 
-@Controller('api/user/dossiers')
+@Controller('user/dossiers')
 export class DossiersController {
   constructor(
     @Inject(DossiersService) private readonly dossiersService: DossiersService,

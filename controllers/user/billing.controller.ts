@@ -11,7 +11,7 @@ import {
 import { BillingService } from '../../services/user/billing.service';
 import { RequestB2bOrderDto } from '../../user/dto/request-b2b-order.dto';
 
-@Controller('api/user')
+@Controller('user')
 export class BillingController {
   constructor(
     @Inject(BillingService) private readonly billingService: BillingService,
