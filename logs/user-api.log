@@ -1,0 +1,3 @@
+[2026-12-10T15:03:28.504Z] [WARN] Login eșuat: cont inexistent sau șters logic | {"email":"cristinasoldan5@gmail.com"}
+[2026-12-10T15:04:01.495Z] [INFO] Cont nou creat | {"userId":9,"email":"cristina.soldan1@student.usv.ro"}
+[2026-12-10T15:04:29.587Z] [INFO] Login reușit | {"userId":9,"email":"cristina.soldan1@student.usv.ro"}
