@@ -11,6 +11,7 @@ export function Badge({
   className,
   variant = 'default',
   ...props
+  
 }: BadgeProps) {
   const variants: Record<string, string> = {
     default: 'bg-slate-800/90 text-slate-200 border-slate-700/80',
