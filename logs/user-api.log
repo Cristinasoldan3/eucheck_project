@@ -12,3 +12,5 @@
 [2026-12-11T11:54:28.042Z] [INFO] Cont nou creat | {"userId":11,"email":"ionel@gmail.com"}
 [2026-12-11T12:00:20.779Z] [INFO] Login reușit | {"userId":11,"email":"ionel@gmail.com"}
 [2026-12-11T12:02:57.588Z] [INFO] Login reușit | {"userId":11,"email":"ionel@gmail.com"}
+[2026-12-11T14:12:19.365Z] [WARN] Login eșuat: parolă incorectă | {"userId":11,"email":"ionel@gmail.com"}
+[2026-12-11T14:17:52.557Z] [INFO] Cont nou creat | {"userId":12,"email":"lobito@gmail.com"}
