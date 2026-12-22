@@ -1,0 +1,132 @@
+.profile-page {
+  display: grid;
+  gap: clamp(1.25rem, 3vw, 2rem);
+  max-width: 64rem;
+  margin-inline: auto;
+  padding-block: 0.5rem 1.5rem;
+}
+
+.profile-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+}
+
+.profile-page__title {
+  font-size: clamp(1.875rem, 4vw, 2.5rem);
+  line-height: 1.15;
+}
+
+.profile-page__overview {
+  overflow: hidden;
+  border-color: rgb(129 140 248 / 25%);
+  background: linear-gradient(125deg, #1d2149, #10182b 68%);
+}
+
+.profile-page__summary,
+.profile-page__panel {
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.profile-page__summary,
+.profile-page__details,
+.profile-page__metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+.profile-page__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border: 1px solid rgb(129 140 248 / 35%);
+  border-radius: 1rem;
+  background: rgb(129 140 248 / 15%);
+}
+
+.profile-page__metrics {
+  gap: 0.75rem;
+}
+
+.profile-page__metric {
+  min-width: 0;
+  padding: 0.875rem 1rem;
+  border: 1px solid rgb(148 163 184 / 25%);
+  border-radius: 1rem;
+  background: rgb(15 23 42 / 65%);
+}
+
+.profile-page__field {
+  display: grid;
+  gap: 0.375rem;
+  padding-block: 0.875rem;
+}
+
+.profile-page__value {
+  overflow-wrap: anywhere;
+}
+
+.profile-page__benefits {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.profile-page__benefit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.625rem 0.875rem;
+  padding: 0.875rem;
+  border: 1px solid rgb(148 163 184 / 20%);
+  border-radius: 0.875rem;
+}
+
+.profile-page__benefit > div {
+  flex: 1 1 11rem;
+}
+
+.profile-page__benefit[data-available="true"] {
+  border-color: rgb(52 211 153 / 27%);
+  background-color: rgb(52 211 153 / 7%);
+}
+
+.profile-page__benefit[data-available="false"] {
+  border-style: dashed;
+  background-color: rgb(148 163 184 / 4%);
+}
+
+@media (min-width: 25rem) {
+  .profile-page__metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 48rem) {
+  .profile-page__summary {
+    grid-template-columns: minmax(0, 1fr) minmax(19rem, 0.9fr);
+    align-items: center;
+  }
+
+  .profile-page__details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+@media (min-width: 58rem) {
+  .profile-page__field {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 1rem;
+  }
+
+  .profile-page__field dd {
+    text-align: end;
+  }
+}

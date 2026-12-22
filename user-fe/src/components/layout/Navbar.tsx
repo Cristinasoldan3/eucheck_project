@@ -12,6 +12,13 @@ export interface UserSession {
   tier: string;
   tokens_balance: number;
   has_unlimited_scans: boolean;
+  can_export_pdf?: boolean;
+  has_lab_discounts?: boolean;
+  is_company?: boolean;
+  company_name?: string | null;
+  vat_number?: string | null;
+  billing_address?: string | null;
+  country?: string | null;
 }
 
 interface NavbarProps {
@@ -28,7 +35,7 @@ const navLinks: { id: UserRoute; label: string }[] = [
   { id: 'audit', label: 'Audit' },
   { id: 'dossiers', label: 'Dosare' },
   { id: 'plans', label: 'Pachete' },
-  { id: 'profile', label: 'Profile' },
+  { id: 'profile', label: 'Profil' },
 ];
 
 export function Navbar({

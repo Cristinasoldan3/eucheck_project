@@ -6,6 +6,7 @@ import { AuthModal } from '@/components/auth/AuthModal';
 import { PlansPage } from '@/pages/plans';
 import { DossiersPage } from '@/pages/dossiers';
 import { GuidesPage } from '@/pages/guides';
+import { ProfilePage } from '@/pages/profile';
 
 export function App() {
   const [activeRoute, setActiveRoute] = useState<UserRoute>('home');
@@ -48,6 +49,10 @@ function handleLogout() {
         )}
 
         {activeRoute === 'guides' && <GuidesPage />}
+
+        {activeRoute === 'profile' && user && (
+          <ProfilePage user={user} onViewPlans={() => setActiveRoute('plans')} />
+        )}
 
         {activeRoute === 'audit' && (
           <div className="mx-auto w-full max-w-3xl py-16 text-center text-sm text-slate-400">
