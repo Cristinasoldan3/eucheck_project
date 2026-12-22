@@ -4,6 +4,9 @@ import type { UserRoute, UserSession } from '@/components/layout/Navbar';
 import { DashboardPage } from '@/pages/dashboard';
 import { AuthModal } from '@/components/auth/AuthModal';
 import { PlansPage } from '@/pages/plans';
+import { DossiersPage } from '@/pages/dossiers';
+import { GuidesPage } from '@/pages/guides';
+import { ProfilePage } from '@/pages/profile';
 
 export function App() {
   const [activeRoute, setActiveRoute] = useState<UserRoute>('home');
@@ -45,16 +48,20 @@ function handleLogout() {
           />
         )}
 
+        {activeRoute === 'guides' && <GuidesPage />}
+
+        {activeRoute === 'profile' && user && (
+          <ProfilePage user={user} onViewPlans={() => setActiveRoute('plans')} />
+        )}
+
         {activeRoute === 'audit' && (
           <div className="mx-auto w-full max-w-3xl py-16 text-center text-sm text-slate-400">
             Pagina <strong className="text-white">Audit</strong> (`pages/audit/index.tsx`) urmează în pasul următor.
           </div>
         )}
 
-        {activeRoute === 'dossiers' && (
-          <div className="mx-auto w-full max-w-3xl py-16 text-center text-sm text-slate-400">
-            Pagina <strong className="text-white">Dosare</strong> (`pages/dossiers/index.tsx`) urmează în pasul următor.
-          </div>
+        {activeRoute === 'dossiers' && user && (
+          <DossiersPage key={user.id} accountId={user.id} />
         )}
 
      {activeRoute === 'plans' && (

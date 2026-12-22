@@ -3,7 +3,7 @@ import { ShieldCheck, Coins, Power, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '../lib/utils';
 
-export type UserRoute = 'home' | 'audit' | 'dossiers' | 'plans' | 'profile';
+export type UserRoute = 'home' | 'guides' | 'audit' | 'dossiers' | 'plans' | 'profile';
 
 export interface UserSession {
   id: number;
@@ -12,6 +12,13 @@ export interface UserSession {
   tier: string;
   tokens_balance: number;
   has_unlimited_scans: boolean;
+  can_export_pdf?: boolean;
+  has_lab_discounts?: boolean;
+  is_company?: boolean;
+  company_name?: string | null;
+  vat_number?: string | null;
+  billing_address?: string | null;
+  country?: string | null;
 }
 
 interface NavbarProps {
@@ -24,10 +31,11 @@ interface NavbarProps {
 
 const navLinks: { id: UserRoute; label: string }[] = [
   { id: 'home', label: 'Acasă' },
+  { id: 'guides', label: 'Ghiduri' },
   { id: 'audit', label: 'Audit' },
   { id: 'dossiers', label: 'Dosare' },
   { id: 'plans', label: 'Pachete' },
-  { id: 'profile', label: 'Profile' },
+  { id: 'profile', label: 'Profil' },
 ];
 
 export function Navbar({
@@ -68,13 +76,14 @@ export function Navbar({
         </button>
 
         {user && (
-          <nav className="hidden md:flex items-center gap-1 rounded-2xl border border-slate-800/80 bg-slate-900/80 p-1.5">
+          <nav className="hidden lg:flex items-center gap-1 rounded-2xl border border-slate-800/80 bg-slate-900/80 p-1.5">
             {navLinks.map((item) => {
               const active = activeRoute === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
+                  aria-current={active ? 'page' : undefined}
                   onClick={() => handleSelect(item.id)}
                   className={cn(
                     'px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer',
@@ -120,7 +129,8 @@ export function Navbar({
                 type="button"
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
                 aria-label="Deschide meniul"
-                className="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/90 text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer"
+                aria-expanded={mobileMenuOpen}
+                className="lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/90 text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer"
               >
                 {mobileMenuOpen ? (
                   <X className="h-4 w-4" />
@@ -130,21 +140,33 @@ export function Navbar({
               </button>
             </>
           ) : (
-            <Button size="sm" onClick={onOpenAuth} className="shrink-0">
-              Autentificare
-            </Button>
+            <>
+              <Button
+                type="button"
+                size="sm"
+                variant={activeRoute === 'guides' ? 'secondary' : 'ghost'}
+                aria-current={activeRoute === 'guides' ? 'page' : undefined}
+                onClick={() => handleSelect('guides')}
+              >
+                Ghiduri
+              </Button>
+              <Button size="sm" onClick={onOpenAuth} className="shrink-0">
+                Autentificare
+              </Button>
+            </>
           )}
         </div>
       </div>
 
       {user && mobileMenuOpen && (
-        <nav className="md:hidden w-full border-t border-slate-800/80 bg-[#090d16]/95 px-4 py-3 space-y-1">
+        <nav className="lg:hidden w-full border-t border-slate-800/80 bg-[#090d16]/95 px-4 py-3 space-y-1">
           {navLinks.map((item) => {
             const active = activeRoute === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
+                aria-current={active ? 'page' : undefined}
                 onClick={() => handleSelect(item.id)}
                 className={cn(
                   'flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all cursor-pointer',

@@ -12,26 +12,46 @@ export interface PlanItem {
   description?: string | null;
 }
 
-export interface GuideItem {
+export interface GuideStandard {
   id: number;
   code: string;
   title: string;
-  summary: string;
-  category?: string | null;
+  description: string | null;
+  official_url: string | null;
+  compliance_rules: {
+    id: number;
+    clause_reference: string;
+    title: string;
+  }[];
+}
+
+export interface GuidesOverview {
+  standards: GuideStandard[];
+  checklist: string[];
+  sampleReport: {
+    fileName: string;
+    score: number;
+    passedRules: string[];
+    missingRules: string[];
+    recommendation: string;
+  };
 }
 
 export interface DossierComponentItem {
   id: number;
-  name: string;
-  standardOrDirective: string;
-  notes?: string | null;
+  component_name: string;
+  has_ce_mark: boolean;
+  is_rohs_compliant: boolean;
 }
 
-export interface DossierItem {
+export interface CreatedDossier {
   id: number;
-  name: string;
-  productType?: string | null;
-  components?: DossierComponentItem[];
+  title: string;
+  internal_reference: string | null;
+}
+
+export interface DossierItem extends CreatedDossier {
+  dossier_components: DossierComponentItem[];
 }
 
 export interface AuditReportItem {
@@ -129,20 +149,20 @@ getAccount(accountId: number) {
     return list.map(normalizePlan);
   },
 
-  getGuides() {
-    return request<GuideItem[]>('/api/user/guides');
+  getGuides(signal?: AbortSignal) {
+    return request<GuidesOverview>('/api/user/guides', { signal });
   },
 
-  listDossiers(accountId: number) {
-    return request<DossierItem[]>(`/api/user/dossiers?accountId=${accountId}`);
+  listDossiers(accountId: number, signal?: AbortSignal) {
+    return request<DossierItem[]>(`/api/user/dossiers?accountId=${accountId}`, { signal });
   },
 
   createDossier(payload: {
     accountId: number;
-    name: string;
-    productType?: string;
+    title: string;
+    internalReference?: string;
   }) {
-    return request<DossierItem>('/api/user/dossiers', {
+    return request<CreatedDossier>('/api/user/dossiers', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
@@ -159,9 +179,9 @@ getAccount(accountId: number) {
     dossierId: number,
     payload: {
       accountId: number;
-      name: string;
-      standardOrDirective: string;
-      notes?: string;
+      componentName: string;
+      hasCeMark: boolean;
+      isRohsCompliant: boolean;
     },
   ) {
     return request<DossierComponentItem>(
