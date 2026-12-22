@@ -14,3 +14,9 @@
 [2026-12-11T12:02:57.588Z] [INFO] Login reușit | {"userId":11,"email":"ionel@gmail.com"}
 [2026-12-11T14:12:19.365Z] [WARN] Login eșuat: parolă incorectă | {"userId":11,"email":"ionel@gmail.com"}
 [2026-12-11T14:17:52.557Z] [INFO] Cont nou creat | {"userId":12,"email":"lobito@gmail.com"}
+[2026-12-22T15:04:34.367Z] [WARN] Register respins: email deja existent | {"email":"cristina.soldan1@student.usv.ro"}
+[2026-12-22T15:04:40.005Z] [WARN] Register respins: email deja existent | {"email":"cristina.soldan@student.usv.ro"}
+[2026-12-22T15:04:43.064Z] [WARN] Register respins: email deja existent | {"email":"cristina.soldan@student.usv.ro"}
+[2026-12-22T15:05:05.713Z] [INFO] Cont nou creat | {"userId":13,"email":"test123@gmail.com"}
+[2026-12-22T15:05:25.801Z] [INFO] [Event dossier.created] Dosar nou creat | {"dossierId":1,"accountId":13,"title":"fww","createdAt":"2026-12-22T15:05:25.801Z"}
+[2026-12-22T15:05:41.779Z] [INFO] Soft delete dosar | {"dossierId":1,"accountId":13}
