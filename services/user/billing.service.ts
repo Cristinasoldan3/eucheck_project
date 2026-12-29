@@ -98,17 +98,21 @@ export class BillingService {
         address: dto.billingAddress?.trim() || null,
         country: dto.country?.trim() || null,
       } : null;
+      const tokens = plan.tier === 'STARTER' ? 0 : plan.tokens_included;
+      if (!Number.isSafeInteger(tokens) || tokens < 0) {
+        throw new BadRequestException('Pachetul are o configurație de tokeni invalidă. Contactează administratorul.');
+      }
       const entitlements = this.planEntitlements(plan.tier);
       const activation = await this.billingRepo.activatePlan(account.id, dto.requestId, {
         tier: plan.tier,
-        tokens: plan.tier === 'STARTER' ? 0 : plan.tokens_included,
+        tokens,
         canExportPdf: plan.can_export_pdf,
         unlimitedScans: entitlements.has_unlimited_scans,
         labDiscounts: entitlements.has_lab_discounts,
       }, company);
       if (!activation) throw new NotFoundException('Contul nu mai este activ.');
 
-      return { ...activation, message: `Pachetul ${activation.order.tier_bought} a fost activat.` };
+      return { ...activation, message: `Pachetul ${activation.order.tier_bought} a fost activat în modul demo. Sold disponibil: ${activation.account.tokens_balance}.` };
     } catch (err) {
       if (
         err instanceof NotFoundException ||

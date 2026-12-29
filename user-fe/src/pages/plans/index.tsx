@@ -114,7 +114,7 @@ export function PlansPage({ user, onOpenAuth, onPlanActivated }: PlansPageProps)
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
           <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Pachete EUCheck</h1>
-          <p className="text-sm text-slate-400">Alege pachetul pentru auditurile și dosarele tale tehnice.</p>
+          <p className="text-sm text-slate-400">Activează un pachet în modul demo pentru a testa beneficiile în contul tău.</p>
         </div>
         {user ? (
           <Badge variant="indigo">Plan curent {user.tier}</Badge>
@@ -147,6 +147,7 @@ export function PlansPage({ user, onOpenAuth, onPlanActivated }: PlansPageProps)
         <dialog
           ref={dialogRef}
           aria-labelledby="plan-dialog-title"
+          aria-describedby="plan-demo-summary"
           className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-3xl border border-indigo-400/25 bg-[#10182b] p-5 text-slate-100 shadow-2xl backdrop:bg-slate-950/85 sm:p-7"
           onCancel={(event) => {
             event.preventDefault();
@@ -163,14 +164,21 @@ export function PlansPage({ user, onOpenAuth, onPlanActivated }: PlansPageProps)
             </Button>
           </header>
 
+          <div className="mt-5 flex items-start gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4 text-sm text-emerald-100" id="plan-demo-summary">
+            <span title="Google Play (simulare)"><Play aria-hidden="true" className="size-5 shrink-0 text-emerald-300" /></span>
+            <div className="space-y-1">
+              <p className="font-semibold">Activare demo · 0,00 EUR de plată</p>
+              <p>Beneficiile și soldul se actualizează imediat după confirmare.</p>
+            </div>
+          </div>
           <div className="mt-5 grid gap-3 rounded-2xl border border-slate-700/70 bg-slate-950/50 p-4">
             <p className="text-xl font-bold text-white">
-              {selectedPlan.priceEur === 0 ? 'Gratuit' : new Intl.NumberFormat('ro-RO', { style: 'currency', currency: 'EUR' }).format(selectedPlan.priceEur)}
+              {selectedPlan.priceEur === 0 ? 'Pachet gratuit' : `Preț de catalog · ${new Intl.NumberFormat('ro-RO', { style: 'currency', currency: 'EUR' }).format(selectedPlan.priceEur)}`}
             </p>
             <ul className="grid gap-2 text-sm text-slate-300">
               <li className="flex items-center gap-2">
                 {selectedPlan.unlimitedScans ? <InfinityIcon aria-hidden="true" className="size-4 text-emerald-300" /> : <Coins aria-hidden="true" className="size-4 text-amber-300" />}
-                {selectedPlan.unlimitedScans ? 'Scanări nelimitate' : selectedPlan.code === 'STARTER' ? 'Un token la crearea contului' : `+${selectedPlan.tokensIncluded} tokeni`}
+                {selectedPlan.unlimitedScans ? 'Scanări nelimitate' : selectedPlan.code === 'STARTER' ? 'Un token la înregistrare · 0 tokeni la reactivare' : `+${selectedPlan.tokensIncluded} tokeni`}
               </li>
               {selectedPlan.canExportPdf && <li className="flex items-center gap-2"><FileDown aria-hidden="true" className="size-4 text-indigo-300" />Export PDF</li>}
               {selectedPlan.hasLabDiscounts && <li className="flex items-center gap-2"><FlaskConical aria-hidden="true" className="size-4 text-indigo-300" />Reduceri la laboratoare</li>}
@@ -197,17 +205,13 @@ export function PlansPage({ user, onOpenAuth, onPlanActivated }: PlansPageProps)
                 )}
 
                 <div className="grid gap-2">
-                  <Label htmlFor="plan-password">Parola contului</Label>
+                  <Label htmlFor="plan-password">Confirmă parola contului EUCheck</Label>
                   <Input id="plan-password" name="password" type="password" autoComplete="current-password" required />
                 </div>
               </fieldset>
               {orderError && <p role="alert" className="text-sm text-rose-300">{orderError}</p>}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4">
-                <span className="inline-flex items-center gap-2 text-xs text-slate-400">
-                  <span title="Google Play" role="img" aria-label="Google Play"><Play aria-hidden="true" className="size-4 text-emerald-300" /></span>
-                  Activare demo, fără plată
-                </span>
-                <Button type="submit" disabled={submitting}>{submitting ? 'Se activează…' : 'Confirmă pachetul'}</Button>
+              <div className="flex justify-end border-t border-slate-800 pt-4">
+                <Button type="submit" className="w-full sm:w-auto" disabled={submitting}>{submitting ? 'Se activează…' : 'Activează pachetul demo'}</Button>
               </div>
             </form>
           ) : (

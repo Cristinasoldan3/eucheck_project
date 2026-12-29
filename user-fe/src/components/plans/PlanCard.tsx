@@ -57,7 +57,8 @@ export function PlanCard({ plan, isCurrent, onSelect }: PlanCardProps) {
 
       <CardContent className="space-y-4">
         <div className="text-3xl font-black text-white">
-          {numericPrice === 0 ? 'Gratuit' : `${numericPrice} €`}
+          {numericPrice === 0 ? 'Gratuit' : new Intl.NumberFormat('ro-RO', { style: 'currency', currency: 'EUR' }).format(numericPrice)}
+          {numericPrice > 0 && <p className="mt-1 text-xs font-medium text-slate-400">Preț de catalog · activare demo gratuită</p>}
         </div>
 
         <div className="space-y-2 rounded-2xl border border-slate-800/90 bg-slate-950/60 p-3.5 text-xs text-slate-200">
@@ -69,7 +70,7 @@ export function PlanCard({ plan, isCurrent, onSelect }: PlanCardProps) {
           ) : (
             <div className="flex items-center gap-2 font-semibold">
               <Coins className="h-4 w-4 shrink-0 text-amber-400" />
-              <span>{plan.tokensIncluded} tokeni incluse</span>
+              <span>{plan.code === 'STARTER' ? '1 token la înregistrare' : `${plan.tokensIncluded} tokeni incluși`}</span>
             </div>
           )}
 
