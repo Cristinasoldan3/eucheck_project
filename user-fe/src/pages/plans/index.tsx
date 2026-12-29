@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Building2, CheckCircle2, Coins, FileDown, FlaskConical, Infinity as InfinityIcon, Play, X } from 'lucide-react';
+import { Building2, CheckCircle2, Coins, FileDown, FlaskConical, Infinity as InfinityIcon, ShieldCheck, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PlanCard } from '@/components/plans/PlanCard';
+import { DemoPaymentMethods, type DemoPaymentMethod } from '@/components/plans/DemoPaymentMethods';
 import { userApi, type PlanItem } from '@/api/userApi';
 import type { UserSession } from '@/components/layout/Navbar';
 
@@ -28,6 +29,9 @@ export function PlansPage({ user, onOpenAuth, onPlanActivated }: PlansPageProps)
   const [attempt, setAttempt] = useState(0);
   const [selectedPlan, setSelectedPlan] = useState<PlanItem | null>(null);
   const [isCompany, setIsCompany] = useState(false);
+  const [step, setStep] = useState<'details' | 'payment'>('details');
+  const [method, setMethod] = useState<DemoPaymentMethod>('wallet');
+  const paymentHeading = useRef<HTMLHeadingElement>(null);
   const [requestId, setRequestId] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [confirmation, setConfirmation] = useState('');
@@ -56,7 +60,13 @@ export function PlansPage({ user, onOpenAuth, onPlanActivated }: PlansPageProps)
     if (selectedPlan && dialog && !dialog.open) dialog.showModal();
   }, [selectedPlan]);
 
+  useEffect(() => {
+    if (step === 'payment') paymentHeading.current?.focus();
+  }, [step]);
+
   function openPlan(plan: PlanItem) {
+    setStep('details');
+    setMethod('wallet');
     setIsCompany(Boolean(user?.is_company));
     setRequestId(crypto.randomUUID());
     setOrderError('');
@@ -71,6 +81,11 @@ export function PlansPage({ user, onOpenAuth, onPlanActivated }: PlansPageProps)
   async function confirmPlan(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedPlan || !user || submitting) return;
+
+    if (step === 'details') {
+      setStep('payment');
+      return;
+    }
 
     const fields = new FormData(event.currentTarget);
     const getField = (name: string) => String(fields.get(name) ?? '').trim() || undefined;
@@ -164,15 +179,12 @@ export function PlansPage({ user, onOpenAuth, onPlanActivated }: PlansPageProps)
             </Button>
           </header>
 
-          <div className="mt-5 flex items-start gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4 text-sm text-emerald-100" id="plan-demo-summary">
-            <span title="Google Play (simulare)"><Play aria-hidden="true" className="size-5 shrink-0 text-emerald-300" /></span>
-            <div className="space-y-1">
-              <p className="font-semibold">Activare demo · 0,00 EUR de plată</p>
-              <p>Beneficiile și soldul se actualizează imediat după confirmare.</p>
-            </div>
-          </div>
+          <p id="plan-demo-summary" className="mt-4 flex items-center gap-2 text-sm text-emerald-200">
+            <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
+            Checkout demo · Fără date de card și fără debitare
+          </p>
           <div className="mt-5 grid gap-3 rounded-2xl border border-slate-700/70 bg-slate-950/50 p-4">
-            <p className="text-xl font-bold text-white">
+            <p className="text-base font-semibold text-white">
               {selectedPlan.priceEur === 0 ? 'Pachet gratuit' : `Preț de catalog · ${new Intl.NumberFormat('ro-RO', { style: 'currency', currency: 'EUR' }).format(selectedPlan.priceEur)}`}
             </p>
             <ul className="grid gap-2 text-sm text-slate-300">
@@ -187,7 +199,11 @@ export function PlansPage({ user, onOpenAuth, onPlanActivated }: PlansPageProps)
 
           {user ? (
             <form className="mt-5 grid gap-4" onSubmit={confirmPlan}>
-              <fieldset disabled={submitting} className="grid min-w-0 gap-4">
+              <ol aria-label="Pașii comenzii" className="grid grid-cols-2 gap-2 border-b border-slate-700 pb-3 text-xs font-semibold sm:text-sm">
+                <li aria-current={step === 'details' ? 'step' : undefined} className={step === 'details' ? 'text-indigo-200' : 'text-slate-400'}>1. Date comandă</li>
+                <li aria-current={step === 'payment' ? 'step' : undefined} className={step === 'payment' ? 'text-indigo-200' : 'text-slate-400'}>2. Plată simulată</li>
+              </ol>
+              <fieldset disabled={submitting} hidden={step !== 'details'} className="min-w-0 space-y-4">
                 <label className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-slate-700/70 p-4 text-sm font-semibold">
                   <span className="inline-flex items-center gap-2"><Building2 aria-hidden="true" className="size-4 text-indigo-300" />Pe firmă</span>
                   <input type="checkbox" className="size-4 accent-indigo-500" checked={isCompany} onChange={(event) => setIsCompany(event.target.checked)} />
@@ -204,14 +220,31 @@ export function PlansPage({ user, onOpenAuth, onPlanActivated }: PlansPageProps)
                   </div>
                 )}
 
-                <div className="grid gap-2">
-                  <Label htmlFor="plan-password">Confirmă parola contului EUCheck</Label>
-                  <Input id="plan-password" name="password" type="password" autoComplete="current-password" required />
-                </div>
               </fieldset>
+
+              {step === 'payment' && (
+                <fieldset disabled={submitting} className="grid min-w-0 gap-4">
+                  <h3 ref={paymentHeading} tabIndex={-1} className="text-lg font-semibold text-white">Confirmă comanda</h3>
+                  <p className="text-sm text-slate-300">Facturare {isCompany ? 'pe firmă' : 'pe persoană fizică'}</p>
+                  <DemoPaymentMethods value={method} onChange={setMethod} />
+                  <div className="grid gap-2">
+                    <Label htmlFor="plan-password">Parola contului EUCheck</Label>
+                    <Input id="plan-password" name="password" type="password" autoComplete="current-password" required />
+                  </div>
+                  <dl className="flex flex-wrap justify-between gap-2 rounded-xl bg-emerald-500/10 p-3 text-sm text-emerald-200">
+                    <dt>Total de plată</dt>
+                    <dd className="font-bold tabular-nums">0,00 EUR</dd>
+                  </dl>
+                </fieldset>
+              )}
               {orderError && <p role="alert" className="text-sm text-rose-300">{orderError}</p>}
-              <div className="flex justify-end border-t border-slate-800 pt-4">
-                <Button type="submit" className="w-full sm:w-auto" disabled={submitting}>{submitting ? 'Se activează…' : 'Activează pachetul demo'}</Button>
+              <div className="flex flex-col-reverse gap-2 border-t border-slate-800 pt-4 sm:flex-row sm:justify-end">
+                {step === 'payment' && (
+                  <Button type="button" variant="outline" disabled={submitting} onClick={() => { setStep('details'); setOrderError(''); }}>Înapoi la date</Button>
+                )}
+                <Button type="submit" disabled={submitting}>
+                  {step === 'details' ? 'Continuă la plată' : submitting ? 'Se activează…' : 'Plătește demo · 0,00 EUR'}
+                </Button>
               </div>
             </form>
           ) : (
