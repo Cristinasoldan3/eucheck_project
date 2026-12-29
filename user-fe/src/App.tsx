@@ -7,6 +7,7 @@ import { PlansPage } from '@/pages/plans';
 import { DossiersPage } from '@/pages/dossiers';
 import { GuidesPage } from '@/pages/guides';
 import { ProfilePage } from '@/pages/profile';
+import { AuditPage } from '@/pages/audit';
 
 export function App() {
   const [activeRoute, setActiveRoute] = useState<UserRoute>('home');
@@ -23,6 +24,22 @@ export function App() {
     }
     localStorage.setItem('eucheck_user', JSON.stringify(session));
     setUser(session);
+  }
+
+  function updateAuditBalance(accountId: number, tokensBalance: number) {
+    const saved = localStorage.getItem('eucheck_user');
+    const session = saved ? (JSON.parse(saved) as UserSession) : null;
+    if (session?.id !== accountId) return;
+
+    const updated = { ...session, tokens_balance: tokensBalance };
+    localStorage.setItem('eucheck_user', JSON.stringify(updated));
+    setUser(updated);
+  }
+
+  function updatePlanAccount(account: UserSession) {
+    const saved = localStorage.getItem('eucheck_user');
+    const session = saved ? (JSON.parse(saved) as UserSession) : null;
+    if (session?.id === account.id) handleAuthSuccess({ ...session, ...account });
   }
 function handleLogout() {
   localStorage.removeItem('eucheck_token');
@@ -54,19 +71,22 @@ function handleLogout() {
           <ProfilePage user={user} onViewPlans={() => setActiveRoute('plans')} />
         )}
 
-        {activeRoute === 'audit' && (
-          <div className="mx-auto w-full max-w-3xl py-16 text-center text-sm text-slate-400">
-            Pagina <strong className="text-white">Audit</strong> (`pages/audit/index.tsx`) urmează în pasul următor.
-          </div>
+        {activeRoute === 'audit' && user && (
+          <AuditPage
+            key={user.id}
+            user={user}
+            onBalanceChange={updateAuditBalance}
+            onViewPlans={() => setActiveRoute('plans')}
+          />
         )}
 
         {activeRoute === 'dossiers' && user && (
           <DossiersPage key={user.id} accountId={user.id} />
         )}
 
-     {activeRoute === 'plans' && (
-  <PlansPage user={user} onOpenAuth={() => setAuthOpen(true)} />
-)}
+        {activeRoute === 'plans' && (
+          <PlansPage user={user} onOpenAuth={() => setAuthOpen(true)} onPlanActivated={updatePlanAccount} />
+        )}
         
       </AppShell>
 

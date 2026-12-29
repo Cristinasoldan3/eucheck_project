@@ -15,9 +15,32 @@ export class ReportsRepository {
     score: number;
     passed_rules: any;
     missing_rules: any;
-  }) {
-    return this.prisma.audit_reports.create({
-      data: { ...data, is_deleted: false },
+  }, tokenCost: number) {
+    return this.prisma.$transaction(async (transaction) => {
+      const accountFilter = {
+        id: data.account_id,
+        is_active: true,
+        is_deleted: false,
+        has_unlimited_scans: tokenCost === 0,
+      };
+      if (tokenCost > 0) {
+        const charged = await transaction.accounts.updateMany({
+          where: { ...accountFilter, tokens_balance: { gte: tokenCost } },
+          data: { tokens_balance: { decrement: tokenCost } },
+        });
+        if (charged.count === 0) return null;
+      }
+
+      const account = await transaction.accounts.findFirst({
+        where: accountFilter,
+        select: { tokens_balance: true },
+      });
+      if (!account) return null;
+
+      const report = await transaction.audit_reports.create({
+        data: { ...data, is_deleted: false },
+      });
+      return { report, tokensBalance: account.tokens_balance };
     });
   }
 

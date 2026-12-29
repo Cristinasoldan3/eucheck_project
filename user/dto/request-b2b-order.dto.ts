@@ -1,4 +1,4 @@
-import { IsInt, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
+import { IsBoolean, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength, Min } from 'class-validator';
 
 export class RequestB2bOrderDto {
   @IsInt()
@@ -7,21 +7,36 @@ export class RequestB2bOrderDto {
 
   @IsString()
   @IsNotEmpty()
+  @MaxLength(50)
   tier: string;
 
-  @IsString()
-  @IsNotEmpty()
-  invoiceName: string;
+  @IsBoolean()
+  isCompany: boolean;
+
+  @IsUUID('4')
+  requestId: string;
 
   @IsString()
   @IsNotEmpty()
-  invoiceVatNumber: string;
+  password: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  invoiceName?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  invoiceVatNumber?: string;
 
   @IsString()
   @IsOptional()
+  @MaxLength(500)
   billingAddress?: string;
 
   @IsString()
   @IsOptional()
+  @MaxLength(100)
   country?: string;
 }

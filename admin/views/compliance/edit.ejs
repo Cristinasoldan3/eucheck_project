@@ -163,6 +163,11 @@
       </div>
 
       <div class="form-group">
+        <label for="keywords">Termeni căutați în PDF, separați prin virgulă</label>
+        <input type="text" id="keywords" name="keywords" value="<%= (rule.keywords || []).join(', ') %>" required />
+      </div>
+
+      <div class="form-group">
         <label>Pondere Punctaj Audit (pct):</label>
         <input type="number" name="weight" value="<%= rule.weight || 10 %>" required />
       </div>

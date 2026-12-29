@@ -23,6 +23,11 @@ export class AuditController {
     private readonly auditService: ComplianceAuditService,
   ) {}
 
+  @Get('audit/standards')
+  listAuditStandards() {
+    return this.auditService.listAuditStandards();
+  }
+
   @Post('audit')
   @UseInterceptors(FileInterceptor('file'))
   runAudit(

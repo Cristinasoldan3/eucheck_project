@@ -12,6 +12,16 @@ export interface PlanItem {
   description?: string | null;
 }
 
+type PlanResponse = Partial<PlanItem> & {
+  tier?: string;
+  display_name?: string;
+  price_eur?: string | number;
+  tokens_included?: number;
+  has_unlimited_scans?: boolean;
+  can_export_pdf?: boolean;
+  has_lab_discounts?: boolean;
+};
+
 export interface GuideStandard {
   id: number;
   code: string;
@@ -62,12 +72,41 @@ export interface AuditReportItem {
   summary?: string | null;
   createdAt?: string;
 }
-function normalizePlan(raw: any): PlanItem {
+
+export interface AuditRuleResult {
+  id: number;
+  clause: string;
+  title: string;
+  recommendation?: string | null;
+}
+
+export interface AuditStandard {
+  id: number;
+  code: string;
+  title: string;
+  activeRuleCount: number;
+}
+
+export interface AuditResult {
+  report: { id: number; file_name: string };
+  tokenCost: number;
+  tokensBalance: number;
+  evaluation: {
+    tier: string;
+    score: number;
+    passedRules: AuditRuleResult[];
+    missingRules: AuditRuleResult[];
+    recommendationsIncluded: boolean;
+    canExportPdf: boolean;
+    labDiscountCode: string | null;
+  };
+}
+function normalizePlan(raw: PlanResponse): PlanItem {
   const code = String(raw?.code ?? raw?.tier ?? 'PLAN');
   return {
     id: Number(raw?.id ?? 0),
     code,
-    name: String(raw?.name ?? code),
+    name: String(raw?.name ?? raw?.display_name ?? code),
     priceEur: Number(raw?.priceEur ?? raw?.price_eur ?? 0),
     tokensIncluded: Number(raw?.tokensIncluded ?? raw?.tokens_included ?? 0),
     unlimitedScans: Boolean(
@@ -79,6 +118,15 @@ function normalizePlan(raw: any): PlanItem {
     ),
     description: raw?.description ?? null,
   };
+}
+
+class ApiRequestError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -107,7 +155,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       Array.isArray(data?.message)
         ? data.message.join(', ')
         : data?.message || `Eroare HTTP ${res.status}`;
-    throw new Error(message);
+    throw new ApiRequestError(message, res.status);
   }
 
   return data as T;
@@ -134,8 +182,8 @@ export const userApi = {
     );
   },
 
-getAccount(accountId: number) {
-    return request<any>(`/api/user/account?accountId=${accountId}`).then(
+  getAccount(accountId: number) {
+    return request<{ plans?: PlanResponse[]; [key: string]: unknown }>(`/api/user/account?accountId=${accountId}`).then(
       (data) => ({
         ...data,
         plans: Array.isArray(data?.plans) ? data.plans.map(normalizePlan) : [],
@@ -143,8 +191,8 @@ getAccount(accountId: number) {
     );
   },
 
-  async getPlans() {
-    const data = await request<any>('/api/user/plans');
+  async getPlans(signal?: AbortSignal) {
+    const data = await request<PlanResponse[] | { plans?: PlanResponse[] }>('/api/user/plans', { signal });
     const list = Array.isArray(data) ? data : data?.plans ?? [];
     return list.map(normalizePlan);
   },
@@ -193,8 +241,26 @@ getAccount(accountId: number) {
     );
   },
 
+  async listAuditStandards(signal?: AbortSignal) {
+    const options = { signal, cache: 'no-store' } as const;
+    try {
+      const standards = await request<AuditStandard[]>('/api/user/audit/standards', options);
+      return { standards, needsServerRestart: false };
+    } catch (error) {
+      if (!(error instanceof ApiRequestError) || error.status !== 404) throw error;
+
+      const { standards } = await request<GuidesOverview>('/api/user/guides', options);
+      return {
+        standards: standards.map(({ id, code, title, compliance_rules }) => ({
+          id, code, title, activeRuleCount: compliance_rules.length,
+        })),
+        needsServerRestart: true,
+      };
+    }
+  },
+
   runAudit(formData: FormData) {
-    return request<AuditReportItem>('/api/user/audit', {
+    return request<AuditResult>('/api/user/audit', {
       method: 'POST',
       body: formData,
     });
@@ -213,11 +279,16 @@ getAccount(accountId: number) {
 
   requestB2bOrder(payload: {
     accountId: number;
-    planCode: string;
-    companyName?: string;
-    notes?: string;
+    tier: string;
+    isCompany: boolean;
+    requestId: string;
+    password: string;
+    invoiceName?: string;
+    invoiceVatNumber?: string;
+    billingAddress?: string;
+    country?: string;
   }) {
-    return request<{ ok: boolean; message?: string }>('/api/user/orders/b2b', {
+    return request<{ account: UserSession; order: { id: number; status: string }; message: string }>('/api/user/orders/b2b', {
       method: 'POST',
       body: JSON.stringify(payload),
     });

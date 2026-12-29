@@ -14,8 +14,9 @@ import { ReportsRepository } from '../../repositories/user/reports.repository';
 import { RunAuditDto } from '../../user/dto/run-audit.dto';
 import { UserFileLogger } from './userFileLogger';
 import { UserMemoryCacheService } from './user-memory-cache.service';
+import { PDFParse } from 'pdf-parse';
 
-const pdfParse = require('pdf-parse');
+const STANDARD_AUDIT_TOKEN_COST = 1;
 
 @Injectable()
 export class ComplianceAuditService {
@@ -35,6 +36,16 @@ export class ComplianceAuditService {
     this.fileLogger = fileLogger ?? new UserFileLogger();
   }
 
+  async listAuditStandards() {
+    const standards = await this.catalogRepo.findStandardsWithRules();
+    return standards.map(({ id, code, title, compliance_rules }) => ({
+      id,
+      code,
+      title,
+      activeRuleCount: compliance_rules.length,
+    }));
+  }
+
   async runAudit(dto: RunAuditDto, file?: Express.Multer.File) {
     try {
       const account = await this.billingRepo.findAccountById(dto.accountId);
@@ -42,9 +53,10 @@ export class ComplianceAuditService {
         throw new NotFoundException('Contul nu a fost găsit.');
       }
 
-      if (!account.has_unlimited_scans && account.tokens_balance <= 0) {
+      const tokenCost = account.has_unlimited_scans ? 0 : STANDARD_AUDIT_TOKEN_COST;
+      if (tokenCost > 0 && account.tokens_balance < tokenCost) {
         throw new BadRequestException(
-          'Nu ai tokeni disponibili. Alege un pachet sau trimite cerere B2B.',
+          'Nu ai suficienți tokeni pentru audit. Consultă pagina Pachete.',
         );
       }
 
@@ -75,12 +87,25 @@ export class ComplianceAuditService {
 
       if (file) {
         fileName = file.originalname || 'fisa-tehnica.pdf';
-        const parsed = await pdfParse(file.buffer);
-        text = `${text}\n${parsed.text || ''}`;
+        const parser = new PDFParse({ data: file.buffer });
+        try {
+          const parsed = await parser.getText();
+          text = `${text}\n${parsed.text}`;
+        } catch {
+          throw new BadRequestException('Fișierul PDF nu a putut fi citit.');
+        } finally {
+          await parser.destroy();
+        }
       }
 
-      const normalized = text.toLowerCase();
+      const normalized = text.trim().toLowerCase();
+      if (!normalized) {
+        throw new BadRequestException('Documentul trebuie să conțină text selectabil.');
+      }
       const rules = standard.compliance_rules || [];
+      if (rules.length === 0) {
+        throw new BadRequestException('Standardul selectat nu are reguli active.');
+      }
 
       let totalWeight = 0;
       let earnedWeight = 0;
@@ -124,11 +149,7 @@ export class ComplianceAuditService {
       const score =
         totalWeight > 0 ? Math.round((earnedWeight / totalWeight) * 100) : 100;
 
-      if (!account.has_unlimited_scans) {
-        await this.billingRepo.decrementToken(account.id);
-      }
-
-      const report = await this.reportsRepo.createReport({
+      const saved = await this.reportsRepo.createReport({
         account_id: account.id,
         dossier_id: dto.dossierId ?? null,
         standard_id: standard.id,
@@ -136,17 +157,19 @@ export class ComplianceAuditService {
         score,
         passed_rules: passedRules,
         missing_rules: missingRules,
-      });
+      }, tokenCost);
+      if (!saved) {
+        throw new BadRequestException('Soldul sau pachetul s-a schimbat. Verifică datele contului și reîncearcă.');
+      }
+      const { report, tokensBalance } = saved;
 
       this.cacheService?.remove(`reports:account:${account.id}`);
 
       const tier = (account.tier || 'STARTER').toUpperCase();
-      const canExportPdf =
-        Boolean(account.can_export_pdf) ||
-        tier === 'BUSINESS_PRO' ||
-        tier === 'ENTERPRISE';
+      const recommendationsIncluded = tier === 'BUSINESS_PRO' || tier === 'ENTERPRISE';
+      const canExportPdf = recommendationsIncluded && account.can_export_pdf;
       const labDiscountCode =
-        tier === 'ENTERPRISE' ? 'EUCHECK-LAB-20' : null;
+        tier === 'ENTERPRISE' && account.has_lab_discounts ? 'EUCHECK-LAB-20' : null;
 
       this.logger.log(
         `Audit #${report.id} finalizat (scor ${score}%) pentru cont #${account.id}`,
@@ -158,16 +181,17 @@ export class ComplianceAuditService {
       });
 
       return {
-        report,
+        report: { id: report.id, file_name: report.file_name },
+        tokenCost,
+        tokensBalance,
         evaluation: {
           tier,
           score,
           passedRules,
-          missingRules:
-            tier === 'STARTER'
-              ? missingRules.map(({ recommendation, ...rest }) => rest)
-              : missingRules,
-          recommendationsIncluded: tier !== 'STARTER',
+          missingRules: recommendationsIncluded
+            ? missingRules
+            : missingRules.map(({ id, clause, title }) => ({ id, clause, title })),
+          recommendationsIncluded,
           canExportPdf,
           labDiscountCode,
         },

@@ -3,10 +3,11 @@ import {
   Inject,
   Injectable,
   InternalServerErrorException,
-  Logger,
   NotFoundException,
   Optional,
+  UnauthorizedException,
 } from '@nestjs/common';
+import * as bcrypt from 'bcryptjs';
 import { CatalogRepository } from '../../repositories/user/catalog.repository';
 import { BillingRepository } from '../../repositories/user/billing.repository';
 import { DossiersRepository } from '../../repositories/user/dossiers.repository';
@@ -16,7 +17,6 @@ import { UserFileLogger } from './userFileLogger';
 
 @Injectable()
 export class BillingService {
-  private readonly logger = new Logger(BillingService.name);
   private readonly fileLogger: UserFileLogger;
 
   constructor(
@@ -31,11 +31,17 @@ export class BillingService {
 
   async getPlans() {
     try {
-      return await this.catalogRepo.findActivePlans();
+      const plans = await this.catalogRepo.findActivePlans();
+      return plans.map((plan) => ({ ...plan, ...this.planEntitlements(plan.tier) }));
     } catch (err) {
       this.fileLogger.error('Eroare la citirea pachetelor în BillingService', err);
       throw new InternalServerErrorException('Nu s-au putut încărca pachetele.');
     }
+  }
+
+  private planEntitlements(tier: string) {
+    const enterprise = tier === 'ENTERPRISE';
+    return { has_unlimited_scans: enterprise, has_lab_discounts: enterprise };
   }
 
   async getAccountOverview(accountId: number) {
@@ -67,11 +73,8 @@ export class BillingService {
   async requestB2bOrder(dto: RequestB2bOrderDto) {
     try {
       const account = await this.billingRepo.findAccountById(dto.accountId);
-      if (!account) {
-        this.fileLogger.warn('requestB2bOrder: cont negăsit', {
-          accountId: dto.accountId,
-        });
-        throw new NotFoundException('Contul nu a fost găsit.');
+      if (!account || !(await bcrypt.compare(dto.password, account.password_hash))) {
+        throw new UnauthorizedException('Parola contului nu a putut fi confirmată.');
       }
 
       const plan = await this.catalogRepo.findPlanByTier(
@@ -85,38 +88,32 @@ export class BillingService {
         throw new BadRequestException('Pachetul selectat nu este valid.');
       }
 
-      await this.billingRepo.updateCompanyBilling(account.id, {
-        company_name: dto.invoiceName.trim(),
-        vat_number: dto.invoiceVatNumber.trim(),
-        billing_address: dto.billingAddress?.trim(),
-        country: dto.country?.trim(),
-      });
-
-      const order = await this.billingRepo.createB2bOrder({
-        account_id: account.id,
-        tier_bought: plan.tier,
-        tokens_added: plan.tokens_included,
-        amount_paid_eur: Number(plan.price_eur),
-        invoice_name: dto.invoiceName.trim(),
-        invoice_vat_number: dto.invoiceVatNumber.trim(),
-      });
-
-      this.logger.log(`Solicitare B2B #${order.id} creată pentru cont #${account.id}`);
-      this.fileLogger.info('Solicitare B2B creată', {
-        orderId: order.id,
-        accountId: account.id,
+      const invoiceName = dto.invoiceName?.trim() ?? '';
+      if (dto.isCompany && !invoiceName) {
+        throw new BadRequestException('Completează denumirea firmei.');
+      }
+      const company = dto.isCompany ? {
+        name: invoiceName,
+        vat: dto.invoiceVatNumber?.trim() || null,
+        address: dto.billingAddress?.trim() || null,
+        country: dto.country?.trim() || null,
+      } : null;
+      const entitlements = this.planEntitlements(plan.tier);
+      const activation = await this.billingRepo.activatePlan(account.id, dto.requestId, {
         tier: plan.tier,
-      });
+        tokens: plan.tier === 'STARTER' ? 0 : plan.tokens_included,
+        canExportPdf: plan.can_export_pdf,
+        unlimitedScans: entitlements.has_unlimited_scans,
+        labDiscounts: entitlements.has_lab_discounts,
+      }, company);
+      if (!activation) throw new NotFoundException('Contul nu mai este activ.');
 
-      return {
-        order,
-        message:
-          'Solicitarea B2B a fost trimisă; administratorul va activa pachetul ulterior.',
-      };
+      return { ...activation, message: `Pachetul ${activation.order.tier_bought} a fost activat.` };
     } catch (err) {
       if (
         err instanceof NotFoundException ||
-        err instanceof BadRequestException
+        err instanceof BadRequestException ||
+        err instanceof UnauthorizedException
       ) {
         throw err;
       }

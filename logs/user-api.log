@@ -20,3 +20,4 @@
 [2026-12-22T15:05:05.713Z] [INFO] Cont nou creat | {"userId":13,"email":"test123@gmail.com"}
 [2026-12-22T15:05:25.801Z] [INFO] [Event dossier.created] Dosar nou creat | {"dossierId":1,"accountId":13,"title":"fww","createdAt":"2026-12-22T15:05:25.801Z"}
 [2026-12-22T15:05:41.779Z] [INFO] Soft delete dosar | {"dossierId":1,"accountId":13}
+[2026-12-22T16:28:29.673Z] [INFO] [Event dossier.created] Dosar nou creat | {"dossierId":2,"accountId":13,"title":"efe","createdAt":"2026-12-22T16:28:29.672Z"}
