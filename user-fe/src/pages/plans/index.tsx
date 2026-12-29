@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Building2, CheckCircle2, Coins, FileDown, FlaskConical, Infinity as InfinityIcon, ShieldCheck, X } from 'lucide-react';
+import { Building2, CheckCircle2, Coins, FileDown, FlaskConical, Infinity as InfinityIcon, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,6 +14,8 @@ interface PlansPageProps {
   onOpenAuth: () => void;
   onPlanActivated: (account: UserSession) => void;
 }
+
+const euro = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: 'EUR' });
 
 const billingFields = [
   { name: 'invoiceName', label: 'Denumire firmă', profileKey: 'company_name', maxLength: 255, required: true },
@@ -129,7 +131,7 @@ export function PlansPage({ user, onOpenAuth, onPlanActivated }: PlansPageProps)
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
           <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Pachete EUCheck</h1>
-          <p className="text-sm text-slate-400">Activează un pachet în modul demo pentru a testa beneficiile în contul tău.</p>
+          <p className="text-sm text-slate-400">Alege pachetul potrivit pentru auditurile tale.</p>
         </div>
         {user ? (
           <Badge variant="indigo">Plan curent {user.tier}</Badge>
@@ -162,8 +164,7 @@ export function PlansPage({ user, onOpenAuth, onPlanActivated }: PlansPageProps)
         <dialog
           ref={dialogRef}
           aria-labelledby="plan-dialog-title"
-          aria-describedby="plan-demo-summary"
-          className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-3xl border border-indigo-400/25 bg-[#10182b] p-5 text-slate-100 shadow-2xl backdrop:bg-slate-950/85 sm:p-7"
+          className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto overscroll-contain [scrollbar-color:#475569_#10182b] [scrollbar-width:thin] rounded-3xl border border-indigo-400/25 bg-[#10182b] p-5 text-slate-100 shadow-2xl backdrop:bg-slate-950/85 sm:p-7"
           onCancel={(event) => {
             event.preventDefault();
             if (!submitting) closePlan();
@@ -179,14 +180,12 @@ export function PlansPage({ user, onOpenAuth, onPlanActivated }: PlansPageProps)
             </Button>
           </header>
 
-          <p id="plan-demo-summary" className="mt-4 flex items-center gap-2 text-sm text-emerald-200">
-            <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
-            Checkout demo · Fără date de card și fără debitare
-          </p>
           <div className="mt-5 grid gap-3 rounded-2xl border border-slate-700/70 bg-slate-950/50 p-4">
-            <p className="text-base font-semibold text-white">
-              {selectedPlan.priceEur === 0 ? 'Pachet gratuit' : `Preț de catalog · ${new Intl.NumberFormat('ro-RO', { style: 'currency', currency: 'EUR' }).format(selectedPlan.priceEur)}`}
-            </p>
+            {step === 'details' && (
+              <p className="text-base font-semibold text-white">
+                {selectedPlan.priceEur === 0 ? 'Pachet gratuit' : euro.format(selectedPlan.priceEur)}
+              </p>
+            )}
             <ul className="grid gap-2 text-sm text-slate-300">
               <li className="flex items-center gap-2">
                 {selectedPlan.unlimitedScans ? <InfinityIcon aria-hidden="true" className="size-4 text-emerald-300" /> : <Coins aria-hidden="true" className="size-4 text-amber-300" />}
@@ -201,7 +200,7 @@ export function PlansPage({ user, onOpenAuth, onPlanActivated }: PlansPageProps)
             <form className="mt-5 grid gap-4" onSubmit={confirmPlan}>
               <ol aria-label="Pașii comenzii" className="grid grid-cols-2 gap-2 border-b border-slate-700 pb-3 text-xs font-semibold sm:text-sm">
                 <li aria-current={step === 'details' ? 'step' : undefined} className={step === 'details' ? 'text-indigo-200' : 'text-slate-400'}>1. Date comandă</li>
-                <li aria-current={step === 'payment' ? 'step' : undefined} className={step === 'payment' ? 'text-indigo-200' : 'text-slate-400'}>2. Plată simulată</li>
+                <li aria-current={step === 'payment' ? 'step' : undefined} className={step === 'payment' ? 'text-indigo-200' : 'text-slate-400'}>2. Plată</li>
               </ol>
               <fieldset disabled={submitting} hidden={step !== 'details'} className="min-w-0 space-y-4">
                 <label className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-slate-700/70 p-4 text-sm font-semibold">
@@ -232,8 +231,8 @@ export function PlansPage({ user, onOpenAuth, onPlanActivated }: PlansPageProps)
                     <Input id="plan-password" name="password" type="password" autoComplete="current-password" required />
                   </div>
                   <dl className="flex flex-wrap justify-between gap-2 rounded-xl bg-emerald-500/10 p-3 text-sm text-emerald-200">
-                    <dt>Total de plată</dt>
-                    <dd className="font-bold tabular-nums">0,00 EUR</dd>
+                    <dt>Total simulat</dt>
+                    <dd className="font-bold tabular-nums">{euro.format(selectedPlan.priceEur)}</dd>
                   </dl>
                 </fieldset>
               )}
@@ -243,7 +242,7 @@ export function PlansPage({ user, onOpenAuth, onPlanActivated }: PlansPageProps)
                   <Button type="button" variant="outline" disabled={submitting} onClick={() => { setStep('details'); setOrderError(''); }}>Înapoi la date</Button>
                 )}
                 <Button type="submit" disabled={submitting}>
-                  {step === 'details' ? 'Continuă la plată' : submitting ? 'Se activează…' : 'Plătește demo · 0,00 EUR'}
+                  {step === 'details' ? 'Continuă la plată' : submitting ? 'Se activează…' : 'Confirmă plata simulată'}
                 </Button>
               </div>
             </form>
